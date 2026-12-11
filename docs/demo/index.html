@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Oak &amp; Crumb: order for pickup</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#2b2118;background:#fbf6ef}
+header{padding:16px 24px;background:#2b2118;color:#fbf6ef;font:bold 22px Georgia,serif}
+.banner{background:#fff3cd;padding:8px 24px;font-size:14px}
+main{max-width:900px;margin:0 auto;padding:24px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+section{background:#fff;border-radius:12px;padding:20px}
+h2{margin-top:0;font-family:Georgia,serif}
+.filters{display:flex;gap:8px;margin-bottom:12px}
+button{cursor:pointer;min-height:40px;padding:8px 14px;border-radius:6px;border:1px solid #a84f1c;background:#fff;color:#2b2118;font-size:15px}
+button[aria-pressed=true],button.primary{background:#a84f1c;color:#fff}
+ul{list-style:none;padding:0;margin:0}li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eee}
+.field{margin-bottom:12px}label{display:block;margin-bottom:4px}input{width:100%;padding:10px;border:1px solid #8a7b6c;border-radius:6px;font-size:16px}
+.err{color:#a40000;font-size:14px;margin:4px 0 0}
+#success{background:#e6f4ea;border:1px solid #2e7d32;padding:12px;border-radius:8px}
+@media (max-width:700px){main{grid-template-columns:1fr}}
+</style></head>
+<body>
+<aside class="banner">LEARNING PROJECT: demo site for Playwright tests, not a real bakery.</aside>
+<header>Oak &amp; Crumb</header>
+<main>
+<section aria-labelledby="menu-h"><h2 id="menu-h">Menu</h2>
+<div class="filters" role="group" aria-label="Category filter">
+<button type="button" data-filter="all" aria-pressed="true">All</button>
+<button type="button" data-filter="bread" aria-pressed="false">Bread</button>
+<button type="button" data-filter="pastry" aria-pressed="false">Pastries</button></div>
+<ul id="menu"></ul></section>
+<section aria-labelledby="cart-h"><h2 id="cart-h">Your order</h2>
+<p id="empty">Your cart is empty.</p>
+<ul id="cart" aria-live="polite"></ul>
+<p>Total: <strong id="total">$0.00</strong></p>
+<form id="checkout" novalidate><h3>Pickup details</h3>
+<div class="field"><label for="name">Name</label><input id="name" autocomplete="name"><p class="err" id="name-err" hidden>Enter your name.</p></div>
+<div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email"><p class="err" id="email-err" hidden>Enter a valid email address.</p></div>
+<button class="primary" type="submit">Place order</button></form>
+<p id="cart-err" class="err" hidden>Add at least one item to your cart.</p>
+<div id="success" role="status" hidden></div></section>
+</main>
+<script>
+const PRODUCTS=[
+{id:'sourdough',name:'Sourdough loaf',cat:'bread',price:6.5},
+{id:'baguette',name:'Baguette',cat:'bread',price:3},
+{id:'croissant',name:'Butter croissant',cat:'pastry',price:3.5},
+{id:'roll',name:'Cinnamon roll',cat:'pastry',price:4}];
+const cart={};const $=s=>document.querySelector(s);const money=n=>'$'+n.toFixed(2);
+function renderMenu(f){$('#menu').innerHTML='';PRODUCTS.filter(p=>f==='all'||p.cat===f).forEach(p=>{
+const li=document.createElement('li');li.dataset.testid='product';li.innerHTML=`<span>${p.name} <small>${money(p.price)}</small></span>`;
+const b=document.createElement('button');b.type='button';b.textContent='Add';b.setAttribute('aria-label','Add '+p.name);b.onclick=()=>{cart[p.id]=(cart[p.id]||0)+1;renderCart()};
+li.appendChild(b);$('#menu').appendChild(li)})}
+function renderCart(){const ul=$('#cart');ul.innerHTML='';let t=0;
+Object.entries(cart).forEach(([id,q])=>{const p=PRODUCTS.find(x=>x.id===id);t+=p.price*q;
+const li=document.createElement('li');li.innerHTML=`<span>${p.name} × <span class="qty">${q}</span></span>`;
+const rm=document.createElement('button');rm.type='button';rm.textContent='Remove';rm.setAttribute('aria-label','Remove '+p.name);
+rm.onclick=()=>{if(--cart[id]<=0)delete cart[id];renderCart()};li.appendChild(rm);ul.appendChild(li)});
+$('#total').textContent=money(t);$('#empty').hidden=Object.keys(cart).length>0}
+document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderMenu(b.dataset.filter)});
+$('#checkout').addEventListener('submit',e=>{e.preventDefault();
+const n=$('#name').value.trim(),m=$('#email').value.trim();
+const okN=n.length>0,okM=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m),okC=Object.keys(cart).length>0;
+$('#name-err').hidden=okN;$('#email-err').hidden=okM;$('#cart-err').hidden=okC;
+$('#name').setAttribute('aria-invalid',!okN);$('#email').setAttribute('aria-invalid',!okM);
+if(okN&&okM&&okC){const items=Object.values(cart).reduce((a,b)=>a+b,0);
+const s=$('#success');s.hidden=false;s.textContent=`Thanks, ${n}! Order of ${items} item(s), total ${$('#total').textContent}, is ready for pickup today.`;
+for(const k in cart)delete cart[k];renderCart();e.target.reset()}else{$('#success').hidden=true}});
+renderMenu('all');renderCart();
+</script></body></html>

@@ -1,0 +1,16 @@
+{
+  "name": "learning-playwright-e2e",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Learning project: Playwright E2E tests for a small demo bakery site",
+  "scripts": {
+    "serve": "http-server app -p 4173 -c-1 -s",
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0",
+    "http-server": "^14.1.1",
+    "typescript": "^5.6.0"
+  }
+}

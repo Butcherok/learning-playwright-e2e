@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Learning project: Playwright E2E tests</title>
+<style>body{font:17px/1.55 Arial,sans-serif;max-width:760px;margin:32px auto;padding:0 16px;color:#222}h1{font-size:28px}a{color:#0b57d0}code{background:#f1f1f1;padding:1px 5px;border-radius:4px}.note{background:#fff3cd;padding:10px 14px;border-radius:8px}</style></head><body>
+<h1>Playwright E2E tests for a small web app</h1>
+<p class="note"><b>Learning project, not client work.</b> The demo bakery site was written by me with Claude's help only to practise testing.</p>
+<h2>What was done</h2>
+<ul><li>9 end-to-end scenarios in TypeScript: menu, category filter, cart add/remove, total, form validation, invalid email, successful order, keyboard-only flow.</li>
+<li>Each scenario runs in 2 projects: desktop Chrome and a mobile viewport (Pixel 7), 18 test runs in total.</li>
+<li>Locators by role, label and accessible name (no brittle CSS paths).</li>
+<li>GitHub Actions runs the suite on every push and stores the HTML report as an artifact.</li>
+<li>Check that tests can fail: I changed one price in the app on purpose and the total test failed; then I reverted it.</li></ul>
+<h2>Result</h2>
+<p>18 of 18 runs passed locally in Chromium (a snapshot of the report is below). Cross-browser (Firefox, WebKit) was not run.</p>
+<ul><li><a href="report/index.html">HTML test report (snapshot)</a></li><li><a href="demo/index.html">Demo site under test</a></li></ul>
+</body></html>
